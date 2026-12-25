@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/
+.env
+.DS_Store
+
+
+#Ignore vscode AI rules
+.github\instructions\codacy.instructions.md

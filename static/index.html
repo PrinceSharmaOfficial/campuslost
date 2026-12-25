@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusLost — College Lost & Found Portal</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="logo-dot">CL</div>
+        <div>
+          <h1>CampusLost</h1>
+          <p class="subtitle">College Lost &amp; Found Portal</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggle" class="btn btn-ghost" title="Toggle theme">🌙 Dark</button>
+        <a href="/docs" target="_blank" class="btn btn-ghost">API Docs</a>
+        <button id="openPostBtn" class="btn btn-primary">+ Post Item</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Posts</span>
+        <strong id="statTotal">0</strong>
+      </div>
+      <div class="stat-card stat-lost">
+        <span class="stat-label">Open Lost</span>
+        <strong id="statLost">0</strong>
+      </div>
+      <div class="stat-card stat-found">
+        <span class="stat-label">Open Found</span>
+        <strong id="statFound">0</strong>
+      </div>
+      <div class="stat-card stat-claimed">
+        <span class="stat-label">Claimed</span>
+        <strong id="statClaimed">0</strong>
+      </div>
+    </section>
+
+    <section class="filters-bar">
+      <input type="text" id="searchInput" placeholder="Search item, location, or description..." />
+      <select id="typeFilter">
+        <option value="">All Types</option>
+        <option value="lost">Lost</option>
+        <option value="found">Found</option>
+      </select>
+      <select id="categoryFilter">
+        <option value="">All Categories</option>
+        <option value="ID Card">ID Card</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Keys">Keys</option>
+        <option value="Books">Books</option>
+        <option value="Bottle">Bottle</option>
+        <option value="Wallet">Wallet</option>
+        <option value="Accessories">Accessories</option>
+        <option value="Other">Other</option>
+      </select>
+      <select id="statusFilter">
+        <option value="">All Status</option>
+        <option value="open">Open</option>
+        <option value="claimed">Claimed</option>
+      </select>
+    </section>
+
+    <section id="itemsGrid" class="items-grid"></section>
+    <div id="emptyState" class="empty-state hidden">
+      No matching items found. Try changing filters or post a new item.
+    </div>
+  </main>
+
+  <!-- Post Item Modal -->
+  <div id="postModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Post Lost / Found Item</h2>
+        <button class="close-btn" data-close="postModal">&times;</button>
+      </div>
+      <form id="postForm">
+        <div class="form-row">
+          <label>
+            Type *
+            <select name="item_type" required>
+              <option value="lost">Lost Item</option>
+              <option value="found">Found Item</option>
+            </select>
+          </label>
+          <label>
+            Category *
+            <select name="category" required>
+              <option value="Electronics">Electronics</option>
+              <option value="ID Card">ID Card</option>
+              <option value="Keys">Keys</option>
+              <option value="Books">Books</option>
+              <option value="Bottle">Bottle</option>
+              <option value="Wallet">Wallet</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Item Title *
+          <input type="text" name="title" placeholder="e.g., Blue Water Bottle" required minlength="3" />
+        </label>
+
+        <div class="form-row">
+          <label>
+            Location *
+            <input type="text" name="location" placeholder="e.g., Library 2nd Floor" required />
+          </label>
+          <label>
+            Date *
+            <input type="date" name="date_reported" id="dateField" required />
+          </label>
+        </div>
+
+        <label>
+          Description *
+          <textarea name="description" rows="3" placeholder="Color, brand, identifying marks..." required></textarea>
+        </label>
+
+        <div class="form-row">
+          <label>
+            Contact (Name / Phone / Email) *
+            <input type="text" name="contact_info" placeholder="e.g., Aman — 98xxx-xxxxx" required />
+          </label>
+          <label>
+            4-Digit PIN (for Claim / Delete) *
+            <input type="password" name="pin" maxlength="4" pattern="\d{4}" placeholder="1234" required />
+          </label>
+        </div>
+
+        <label>
+          Upload Photo (Optional, JPG/PNG/WebP, max 2 MB)
+          <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" />
+        </label>
+
+        <p id="formError" class="error-msg hidden"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="postModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitPostBtn">Submit Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="detailTitle">Item Details</h2>
+        <button class="close-btn" data-close="detailModal">&times;</button>
+      </div>
+      <div id="detailContent"></div>
+      <div class="pin-box">
+        <input type="password" id="actionPin" maxlength="4" placeholder="Enter 4-digit PIN" />
+        <button id="claimBtn" class="btn btn-success">Mark as Claimed</button>
+        <button id="deleteBtn" class="btn btn-danger">Delete</button>
+      </div>
+      <p id="detailError" class="error-msg hidden"></p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      Built with FastAPI, SQLite, HTML/CSS &amp; JavaScript — <strong>CampusLost</strong>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
